@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formant Speech Synthesizer</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+
+<body>
+
+    <!-- Start Screen Overlay -->
+    <div id="start-screen" class="overlay active">
+        <div class="content">
+            <h1>SPEECH LAB</h1>
+            <p>Formant Synthesis Engine</p>
+            <button id="init-btn" class="glow-btn">INITIALIZE SYSTEM</button>
+            <p class="copyleft" style="margin-top: 2rem; opacity: 0.6; font-size: 0.8rem;">Copyleft 🄯 2026 Sean Lane
+                Fuller</p>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>SYSTEM MANUAL</h2>
+                <button id="close-help-btn" class="icon-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <h3>1. English Input (New!)</h3>
+                <p>Type common words in the top box. Dictionary now supports <strong>150+ words</strong> containing
+                    Pronouns, Verbs, Nouns, and Colors.</p>
+
+                <h3>2. Audio Controls</h3>
+                <ul>
+                    <li><strong>PITCH:</strong> Voice fundamental frequency.</li>
+                    <li><strong>SPEED:</strong> Speaking rate (0.5x to 2.0x).</li>
+                    <li><strong>BREATH:</strong> Aspiration noise (Whisper quality).</li>
+                    <li><strong>REVERB:</strong> Room acoustics and body resonance.</li>
+                    <li><strong>VIBRATO:</strong> Pitch oscillation depth.</li>
+                </ul>
+
+                <h3>3. Phonetic Codes</h3>
+                <p>Advanced users can type ARPABET codes directly:</p>
+                <div id="phoneme-reference">
+                    <!-- Dynamic reference will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Interface -->
+    <div class="main-container">
+
+        <!-- Header -->
+        <header>
+            <div class="logo">SPEECH LAB <span class="version">v1.0</span></div>
+            <button id="help-btn" class="nav-btn">HELP</button>
+        </header>
+
+        <!-- Workspace -->
+        <!-- Workspace -->
+        <main class="workspace-grid">
+            <!-- LEFT PANEL: INPUTS & CONTROLS -->
+            <section class="panel input-panel">
+                <h2>INPUT CONSOLE</h2>
+
+                <div class="input-section">
+                    <label>ENGLISH (BETA)</label>
+                    <div class="input-group row">
+                        <input type="text" id="english-input" placeholder="Type words..." style="flex: 1;">
+                        <button id="translate-btn" class="secondary-btn">TRANSLATE</button>
+                    </div>
+                </div>
+
+                <div class="input-section" style="margin-top: 1rem;">
+                    <label>PHONETIC CODE</label>
+                    <div class="input-group">
+                        <textarea id="phoneme-input" placeholder="H EH L OW ..."></textarea>
+                        <div class="controls-row">
+                            <button id="play-btn" class="action-btn" style="flex: 2;">SYNTHESIZE</button>
+                            <button id="clear-btn" class="secondary-btn" style="flex: 1;">CLEAR</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 style="margin-top: 1.5rem;">AUDIO PARAMETERS</h2>
+                <div class="controls-grid">
+                    <!-- Row 1 -->
+                    <div class="control-group">
+                        <label>PITCH: <span id="pitch-val" class="highlight">120</span> Hz</label>
+                        <input type="range" id="pitch-slider" min="50" max="300" value="120">
+                    </div>
+                    <div class="control-group">
+                        <label>SPEED: <span id="speed-val" class="highlight">1.0</span>x</label>
+                        <input type="range" id="speed-slider" min="0.5" max="2.0" step="0.1" value="1.0">
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="control-group">
+                        <label>BREATH: <span id="breath-val" class="highlight">0.1</span></label>
+                        <input type="range" id="breath-slider" min="0.0" max="0.5" step="0.05" value="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>REVERB: <span id="reverb-val" class="highlight">0.3</span></label>
+                        <input type="range" id="reverb-slider" min="0.0" max="1.0" step="0.1" value="0.3">
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="control-group">
+                        <label>VIBRATO: <span id="vibrato-val" class="highlight">2.0</span></label>
+                        <input type="range" id="vibrato-slider" min="0.0" max="10.0" step="0.5" value="2.0">
+                    </div>
+
+                </div>
+
+                <div class="presets-section">
+                    <h3>QUICK PRESETS</h3>
+                    <div class="preset-list" id="preset-list"></div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: VISUALS & DIAGNOSTICS -->
+            <div class="right-column">
+                <!-- Visualizer (Top) -->
+                <section class="panel visualizer-panel">
+                    <div class="scope-container">
+                        <h3>WAVEFORM</h3>
+                        <canvas id="scope-canvas"></canvas>
+                    </div>
+                    <div class="spectrum-container">
+                        <h3>SPECTRUM</h3>
+                        <canvas id="spectrum-canvas"></canvas>
+                    </div>
+                </section>
+
+                <!-- Diagnostics (Bottom) -->
+                <section class="panel info-panel">
+                    <h2>SYSTEM DIAGNOSTICS</h2>
+                    <div class="diag-grid">
+                        <div class="stat-block">
+                            <label>CURRENT PHONEME</label>
+                            <div id="current-phoneme" class="digital-readout">--</div>
+                        </div>
+                        <div class="stat-block">
+                            <label>FORMANTS (Hz)</label>
+                            <div class="formant-readout">
+                                <div>F1: <span id="f1-val">0</span></div>
+                                <div>F2: <span id="f2-val">0</span></div>
+                                <div>F3: <span id="f3-val">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-text-block">
+                        <h4>STATUS LOG</h4>
+                        <p id="status-text">System Standby...</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
